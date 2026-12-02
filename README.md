@@ -354,11 +354,3 @@ than rewritten for release. A few consequences worth knowing:
   comment them out.
 - The expensive shuffle-null computations in Figure 4 are commented out and the cached
   pickles are read instead. Uncomment them to recompute from scratch.
-
-## Contact
-
-Questions about the code or data: [email]
-
-## License
-
-[MIT, BSD-3-Clause, or whatever the lab uses]
