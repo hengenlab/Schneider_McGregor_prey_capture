@@ -21,8 +21,11 @@ output, not the model itself.
 
 ## Citation
 
-> Schneider A.*, McGregor J.N.*, et al. (2026). [Title]. *eLife* (Reviewed Preprint).
-> doi: [DOI]
+> Schneider A.\*, McGregor J.N.\*, et al. (2026). Environmental complexity reveals
+> memory-guided search as the locus of learning in prey capture. *eLife*
+> (Reviewed Preprint).
+>
+> \* These authors contributed equally.
 
 ## Conventions used throughout
 
