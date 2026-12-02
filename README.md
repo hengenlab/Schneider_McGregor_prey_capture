@@ -243,8 +243,8 @@ are saved alongside each score.
 **Two things to know before running these.** They expect `training.pkl` and
 `best.json` in `Figure6/`. `training.pkl` is the human-annotated training set,
 with ground-truth labels under a `truth` column group, and `best.json` is the
-output of the hyperparameter sweep. Neither is in this repository; see the data
-deposit.
+output of the hyperparameter sweep. Neither is in this repository or the data deposit yet; both are available from
+the corresponding author in the meantime.
 
 Also, `train_pairwise.py` passes a nested `process_pair` function to
 `multiprocessing.Pool.map`. Nested functions cannot be pickled, so the script
@@ -290,7 +290,6 @@ The notebooks read a small number of processed files, not raw video.
 | `Figure5/roach_to_boxes.parquet` | Figure 5 | frames with YOLO object boxes and distances |
 | `JMG*_comb_coords_hb.csv` | Figure 5 | manually clicked roach coordinates |
 | `trial/*.npy`, `trial/*_state.npy` | Figure 4 | per-trial object-visit sequences and state labels |
-| `training.pkl`, `best.json` | Figure 6 | annotated training set and chosen hyperparameters |
 | `hierarchical_xgb_general.pkl` | provenance | the trained classifier whose predictions are in `polygon.parquet` |
 | `entropy_metrics.pkl`, `entropy_metrics_by_state.pkl` | Figure 4 | cached shuffle-null results |
 | `Figure4/047414_handoff/` | Figure 4, Figure 5 | agent-based model runs, matched and mismatched |
