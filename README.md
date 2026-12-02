@@ -120,6 +120,20 @@ Frame counts and proportions in each behavioral state, overall and per day. Incl
 checks on how the `tristate` flags behave: how often all three are NaN, how often more
 than one is set, and how the `keep` quality flag changes the totals.
 
+### Figure 3, trial duration in the model with and without clutter
+
+**`Figure3/Figure3_toy_model.ipynb`**
+Compares how long trials take in the agent-based model when the arena contains
+objects against when it is empty. Reads every `trials/*_aug.csv` from six matched
+runs with objects and six without, and takes each trial's duration as its highest
+turn index plus one. Durations are log-transformed, then compared with
+`lmer(log_turns ~ group + (1 | run))` fit through `rpy2`, with an emmeans contrast
+between the two groups. Run is the random effect rather than seed, so the six
+replicates within a condition are not treated as independent trials. The panel is
+a violin plot of raw turn counts with one point per trial and a significance
+bracket. This notebook reads model output only; the model itself is in the
+separate repository linked above.
+
 ### Figure 4, search structure
 
 The three analysis notebooks here depend on `get_entropy.py`, which must sit in
@@ -187,6 +201,57 @@ per-day estimate.
 The second half of the notebook runs the same analysis on the agent-based model, comparing
 matched against mismatched conditions across six seed replicates.
 
+### Figure 6, benchmarking the behavior classifier
+
+Scripts rather than notebooks. They compare model architectures for scoring
+object-directed behavior from pose features, and produce the balanced-accuracy
+comparison panel.
+
+| File | What it does |
+|---|---|
+| `Figure6/model.py` | Model definitions, the feature list, and the training and evaluation helpers everything else imports |
+| `Figure6/trains.py` | Trains every architecture with a single held-out video as the test set |
+| `Figure6/train_pairwise.py` | Leave-one-animal-out: six folds, four training animals and one test animal each, so every animal is held out once |
+| `Figure6/plot_bal_acc.py` | Reads the saved balanced-accuracy values and draws the comparison figure |
+
+Two labeling schemes are compared. The flat scheme is a single ten-class model over
+all object-action combinations plus `no_axn`. The hierarchical scheme is four
+models: a general model that decides which object is involved, then one model per
+object that decides which action. `combine()` in `model.py` multiplies each
+per-object model's probabilities by the general model's probability for that
+object, so a hierarchical prediction is a product of two stages rather than a
+single decision.
+
+Six architectures are run under both schemes: XGBoost, logistic regression, random
+forest, an MLP, a mixture of experts, and a small transformer at two hidden sizes.
+XGBoost, logistic regression and random forest take hyperparameters from
+`best.json`, which holds the configuration chosen for each of the four hierarchical
+positions and for the flat model. The neural models use fixed settings.
+
+Features are the same pose-derived set the rest of the paper uses: inter-keypoint
+distances, mouse-to-object distances, head and body orientations to each object,
+arena ellipse parameters, head position, and speed at 1, 5, 10, 15, 30 and 45
+frames. Each feature is min-max scaled to the unit interval using the training
+set's range, clipped, and missing values are set to -2 so the trees can separate
+them from real values. The random seed is fixed at 42 throughout.
+
+Performance is reported as balanced accuracy, which weights each behavior class
+equally. That matters here because the classes are very unevenly represented, and
+plain accuracy would be dominated by `no_axn`. Row-normalized confusion matrices
+are saved alongside each score.
+
+**Two things to know before running these.** They expect `training.pkl` and
+`best.json` in `Figure6/`. `training.pkl` is the human-annotated training set,
+with ground-truth labels under a `truth` column group, and `best.json` is the
+output of the hyperparameter sweep. Neither is in this repository; see the data
+deposit.
+
+Also, `train_pairwise.py` passes a nested `process_pair` function to
+`multiprocessing.Pool.map`. Nested functions cannot be pickled, so the script
+fails on the first call unless that function is moved to module scope or the
+`Pool` is replaced with a plain loop. The published numbers were produced before
+this refactor. Anyone re-running the leave-one-animal-out benchmark will hit it.
+
 ### Figure 7, object-directed behavior
 
 **`Figure7/Obj_interactions_figure_FINAL.ipynb`**
@@ -207,6 +272,7 @@ these are rare-count proportions where a Gaussian model is not appropriate.
 |---|---|---|
 | `Figure4/get_entropy.py` | all three Figure 4 analysis notebooks | provides `animal_day_groups`, `compute_observed_and_random`, `ordered_valid_triplet_indices`, `triplet_labels` |
 | `extraction.py` | feature building | produces the lagged-orientation pickle used by the separability notebook |
+| `Figure6/model.py` | `trains.py`, `train_pairwise.py` | model classes, feature list, training and scoring helpers |
 
 Without `get_entropy.py` in `Figure4/`, none of the triplet or entropy notebooks will
 import.
@@ -224,6 +290,8 @@ The notebooks read a small number of processed files, not raw video.
 | `Figure5/roach_to_boxes.parquet` | Figure 5 | frames with YOLO object boxes and distances |
 | `JMG*_comb_coords_hb.csv` | Figure 5 | manually clicked roach coordinates |
 | `trial/*.npy`, `trial/*_state.npy` | Figure 4 | per-trial object-visit sequences and state labels |
+| `training.pkl`, `best.json` | Figure 6 | annotated training set and chosen hyperparameters |
+| `hierarchical_xgb_general.pkl` | provenance | the trained classifier whose predictions are in `polygon.parquet` |
 | `entropy_metrics.pkl`, `entropy_metrics_by_state.pkl` | Figure 4 | cached shuffle-null results |
 | `Figure4/047414_handoff/` | Figure 4, Figure 5 | agent-based model runs, matched and mismatched |
 
