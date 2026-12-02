@@ -1,0 +1,46 @@
+# Conda environment for the Schneider & McGregor prey capture analysis.
+#
+# Versions are unpinned here. Before releasing, run
+#   conda env export --from-history > environment.yml
+# inside your working environment so readers get the versions you actually used.
+
+name: prey_capture
+
+channels:
+  - conda-forge
+
+dependencies:
+  - python=3.10
+
+  # core
+  - numpy
+  - pandas
+  - scipy
+  - pyarrow          # parquet files
+
+  # plotting
+  - matplotlib
+  - seaborn
+
+  # modeling and embedding
+  - scikit-learn
+  - umap-learn
+  - xgboost
+  - statsmodels
+
+  # notebooks
+  - jupyterlab
+  - ipykernel
+
+  # R interface for lme4 / emmeans
+  - rpy2
+  - r-base
+  - r-lme4
+  - r-lmerTest
+  - r-emmeans
+  - r-tidyverse
+
+  # Optional. Only the transformer models in Figure6/model.py need torch,
+  # and that import is wrapped in a try/except, so everything else runs
+  # without it. Uncomment to reproduce the transformer benchmarks.
+  # - pytorch
